@@ -50,6 +50,19 @@ async function init() {
   const catalogRes = await fetch('./catalog.json');
   const catalog = await catalogRes.json();
 
+  let liveDownloads = [];
+  try {
+    const liveRes = await fetch('/api/downloads');
+    if (liveRes.ok) {
+      const liveData = await liveRes.json();
+      if (Array.isArray(liveData.downloads) && liveData.downloads.length > 0) {
+        liveDownloads = liveData.downloads;
+      }
+    }
+  } catch {
+    // Fall back to catalog.downloads
+  }
+
   const versionTag = document.getElementById('release-version-tag');
   if (versionTag) {
     versionTag.textContent = catalog.version
@@ -57,7 +70,12 @@ async function init() {
       : '100% lokal & offline spielbar';
   }
 
-  const downloads = Array.isArray(catalog.downloads) ? catalog.downloads : [];
+  const downloads =
+    liveDownloads.length > 0
+      ? liveDownloads
+      : Array.isArray(catalog.downloads)
+        ? catalog.downloads
+        : [];
   const appGrid = document.getElementById('app-downloads-grid');
   appGrid.innerHTML = PLATFORMS.map((plat) => {
     const isRec = visitorOs === plat.key;
