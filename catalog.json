@@ -1,6 +1,22 @@
 {
-  "githubRepo": "msyncs-projects/quizroom",
   "appName": "Quizshow",
+  "version": "0.1.0",
+  "downloads": [
+    {
+      "filename": "Quizshow-0.1.0-win.zip",
+      "platform": "windows",
+      "label": "Windows Portable (.zip)",
+      "sizeBytes": 118993131,
+      "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.0-win.zip"
+    },
+    {
+      "filename": "Quizshow-0.1.0.AppImage",
+      "platform": "linux",
+      "label": "Linux AppImage",
+      "sizeBytes": 114899328,
+      "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.0.AppImage"
+    }
+  ],
   "quizzes": [
     {
       "id": "spieleabend-2026",

@@ -14,22 +14,6 @@ function formatSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
 }
 
-function classifyAsset(name) {
-  const lower = name.toLowerCase();
-  if (lower.endsWith('.blockmap')) return null;
-  if (lower.endsWith('.appimage')) return { platform: 'linux', label: 'Linux AppImage' };
-  if (lower.endsWith('.exe')) return { platform: 'windows', label: 'Windows Installer (.exe)' };
-  if (lower.endsWith('.dmg')) return { platform: 'macos', label: 'macOS Disk Image (.dmg)' };
-  if (lower.endsWith('.zip')) {
-    if (lower.includes('win')) return { platform: 'windows', label: 'Windows Portable (.zip)' };
-    if (lower.includes('mac') || lower.includes('darwin')) {
-      return { platform: 'macos', label: 'macOS Archiv (.zip)' };
-    }
-    if (lower.includes('linux')) return { platform: 'linux', label: 'Linux Archiv (.zip)' };
-  }
-  return null;
-}
-
 function platformIcon(platform) {
   if (platform === 'windows') {
     return `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 3.5L11 2.2V11.3H2V3.5ZM12.3 2L22 0.6V11.3H12.3V2ZM2 12.6H11V21.7L2 20.4V12.6ZM12.3 12.6H22V23.3L12.3 21.9V12.6Z"/></svg>`;
@@ -66,61 +50,32 @@ async function init() {
   const catalogRes = await fetch('./catalog.json');
   const catalog = await catalogRes.json();
 
-  const releasesUrl = `https://github.com/${catalog.githubRepo}/releases`;
-  const releasesLink = document.getElementById('releases-link');
-  if (releasesLink) releasesLink.href = releasesUrl;
-
-  let assets = [];
-  let releaseTag = null;
-  try {
-    const relRes = await fetch(
-      `https://api.github.com/repos/${catalog.githubRepo}/releases/latest`,
-    );
-    if (relRes.ok) {
-      const rel = await relRes.json();
-      releaseTag = rel.tag_name || null;
-      assets = (rel.assets || [])
-        .map((a) => {
-          const info = classifyAsset(a.name);
-          if (!info) return null;
-          return {
-            name: a.name,
-            platform: info.platform,
-            label: info.label,
-            size: a.size,
-            url: a.browser_download_url,
-          };
-        })
-        .filter(Boolean);
-    }
-  } catch {
-    // No release published yet or offline
-  }
-
   const versionTag = document.getElementById('release-version-tag');
   if (versionTag) {
-    versionTag.textContent = releaseTag ? `Version ${releaseTag}` : '100% lokal & offline spielbar';
+    versionTag.textContent = catalog.version
+      ? `Version v${catalog.version}`
+      : '100% lokal & offline spielbar';
   }
 
+  const downloads = Array.isArray(catalog.downloads) ? catalog.downloads : [];
   const appGrid = document.getElementById('app-downloads-grid');
   appGrid.innerHTML = PLATFORMS.map((plat) => {
     const isRec = visitorOs === plat.key;
-    const platAssets = assets.filter((a) => a.platform === plat.key);
+    const platAssets = downloads.filter((a) => a.platform === plat.key);
 
     const actionsHtml =
       platAssets.length > 0
         ? platAssets
             .map(
               (a) => `
-          <a class="btn ${isRec ? 'btn-primary' : ''}" href="${a.url}">
+          <a class="btn ${isRec ? 'btn-primary' : ''}" href="${a.url}" download="${a.filename}">
             <span>${a.label}</span>
-            <span class="tabular">${formatSize(a.size)}</span>
+            <span class="tabular">${formatSize(a.sizeBytes)}</span>
           </a>`,
             )
             .join('')
         : `<div class="notice">
-            Noch kein Release für ${plat.title} hochgeladen.
-            <a href="${releasesUrl}" target="_blank" rel="noopener" style="color: var(--gold-bright);">GitHub Releases prüfen →</a>
+            Aktuell noch kein Paket für ${plat.title} verfügbar.
           </div>`;
 
     return `
