@@ -6,21 +6,21 @@
       "filename": "Quizshow-0.1.0-mac.zip",
       "platform": "macos",
       "label": "macOS Archiv (.zip)",
-      "sizeBytes": 110013487,
+      "sizeBytes": 110033959,
       "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.0-mac.zip?download=1"
     },
     {
       "filename": "Quizshow-0.1.0-win.zip",
       "platform": "windows",
       "label": "Windows Portable (.zip)",
-      "sizeBytes": 118993131,
+      "sizeBytes": 119013606,
       "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.0-win.zip?download=1"
     },
     {
       "filename": "Quizshow-0.1.0.AppImage",
       "platform": "linux",
       "label": "Linux AppImage",
-      "sizeBytes": 114899328,
+      "sizeBytes": 114919719,
       "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.0.AppImage?download=1"
     }
   ],
