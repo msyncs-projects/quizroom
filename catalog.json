@@ -1,0 +1,15 @@
+{
+  "githubRepo": "msyncs-projects/quizroom",
+  "appName": "Quizshow",
+  "quizzes": [
+    {
+      "id": "spieleabend-2026",
+      "title": "Großer Quizabend",
+      "author": "Alex",
+      "categoryCount": 3,
+      "questionCount": 6,
+      "description": "Enthält Text-, Bild-, Audio-, Sortier- und Finale-Fragen (2× Punkte).",
+      "file": "quizzes/spieleabend-2026.quiz.zip"
+    }
+  ]
+}
