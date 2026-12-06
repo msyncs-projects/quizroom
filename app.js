@@ -69,6 +69,10 @@ async function init() {
       ? `Version v${catalog.version}`
       : '100% lokal & offline spielbar';
   }
+  const topbarVersionTag = document.getElementById('topbar-version-tag');
+  if (topbarVersionTag && catalog.version) {
+    topbarVersionTag.textContent = `v${catalog.version}`;
+  }
 
   const downloads =
     liveDownloads.length > 0
