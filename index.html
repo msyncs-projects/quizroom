@@ -55,16 +55,16 @@
 
       <section id="ki-prompt">
         <div class="section-header">
-          <h2>3. Eigenes Quiz per KI erstellen (CSV-Prompt)</h2>
+          <h2>3. Eigene Fragen per KI in CSV umwandeln</h2>
           <span class="tag tag-gold">ChatGPT · Gemini · Claude</span>
         </div>
         <div class="prompt-box">
           <div class="prompt-toolbar">
             <p class="card-hint" style="max-width:720px;">
-              Kopiere diesen Beispiel-Prompt in eine KI deiner Wahl und ersetze <strong>[DEIN THEMA]</strong>.
-              Speichere die Ausgabe als <strong>.csv</strong>-Datei und lade sie direkt im
-              <strong>Online-Quiz-Editor</strong> oder in der <strong>Desktop-App</strong> über
-              <em>„CSV importieren“</em> hoch.
+              Kopiere diesen Prompt in eine KI deiner Wahl und füge am Ende einfach deine eigenen Fragen ein
+              (z. B. als Stichpunkte oder Liste). Die KI erstellt daraus eine fertige <strong>.csv</strong>-Datei,
+              die du direkt im <strong>Online-Quiz-Editor</strong> oder in der <strong>Desktop-App</strong>
+              über <em>„CSV importieren“</em> laden kannst.
             </p>
             <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
               <button id="btn-copy-ai-prompt" type="button" class="btn btn-primary" style="width:auto;">
@@ -76,41 +76,44 @@
             </div>
           </div>
 
-          <pre id="ai-prompt-text" class="prompt-code">Erstelle mir ein Quiz für die Quizshow-App als UTF-8 CSV-Datei mit Semikolon (;) als Trennzeichen.
+          <pre id="ai-prompt-text" class="prompt-code">Wandle meine untenstehenden Fragen exakt in eine UTF-8 CSV-Datei mit Semikolon (;) als Trennzeichen für die Quizshow-App um.
+Erfinde keine eigenen Fragen hinzu und ändere den Inhalt meiner Fragen nicht – überführe sie nur sauber in die folgende Struktur.
 
-Meine Vorgaben:
-- Thema: [DEIN THEMA, z. B. 90er Jahre, Filmklassiker, Allgemeinwissen]
-- Anzahl Kategorien: 3 (pro Kategorie 5 Fragen; die letzte Kategorie heißt "Das Finale")
-- Schwierigkeitsgrad: gemischt (leicht bis knifflig)
-- Mischung aus Buzzer-Fragen, Multiple-Choice-Fragen (A/B/C/D) und Sortier-Fragen
-
-Halte dich EXAKT an diese CSV-Kopfzeile und Spaltenstruktur:
+Exakte CSV-Kopfzeile (erste Zeile):
 kategorie;modus;typ;frage;option_a;option_b;option_c;option_d;loesung;punkte;zeit_sek;zeitbonus;medium;notiz
 
-Regeln für die Spalten:
-1. kategorie: Name der Kategorie (z. B. "Film &amp; Musik").
-2. modus: Nur "buzzer" (Teams drücken den Buzzer und antworten mündlich) oder "choice" (alle Teams tippen am Handy).
-3. typ: "text" (Standardfrage) oder "sort" (4 Begriffe sortieren – nur bei modus "choice").
-4. frage: Der Fragetext. Wenn der Text ein Semikolon (;) oder Anführungszeichen enthält, setze ihn in doppelte Anführungszeichen ("...").
+Regeln für die 14 Spalten:
+1. kategorie: Name der Kategorie, zu der die Frage gehört.
+2. modus: "buzzer" (offene Buzzer-Frage) oder "choice" (Multiple-Choice / Sortieren am Handy).
+3. typ: "text" (Standardfrage) oder "sort" (4 Begriffe sortieren – nur bei modus="choice").
+4. frage: Der Fragetext. Enthält ein Text ein Semikolon (;) oder Anführungszeichen, setze ihn in doppelte Anführungszeichen ("...").
 5. option_a, option_b, option_c, option_d:
-   - Bei modus="choice" (typ="text" oder "sort"): Alle 4 Optionen ausfüllen.
+   - Bei modus="choice" (typ="text" oder "sort"): Alle 4 Antwortmöglichkeiten eintragen.
    - Bei modus="buzzer": Alle 4 Spalten leer lassen (;;;;).
 6. loesung:
-   - Bei modus="buzzer": Die gesuchte Antwort als Text (z. B. "Saturn").
-   - Bei modus="choice" und typ="text": Genau ein Buchstabe: A, B, C oder D.
-   - Bei modus="choice" und typ="sort": Die richtige Reihenfolge der Buchstaben in Anführungszeichen, z. B. "B,D,A,C".
-7. punkte: Punktzahl als Zahl (Standard: 100).
-8. zeit_sek: Zeitlimit in Sekunden als Zahl (z. B. 20 bei Buzzer, 15 bei Choice, 25 bei Sortieren).
-9. zeitbonus: "ja" oder "nein" (Speed-Bonus für schnelle Antworten bei choice; bei buzzer "nein").
-10. medium: Leer lassen (Bilder/Audio können später im Editor ergänzt werden).
-11. notiz: Optionaler Hinweis für den Moderator (z. B. akzeptierte Alternativantworten), sonst leer lassen.
+   - Bei modus="buzzer": Die richtige Antwort als Text.
+   - Bei modus="choice" und typ="text": Genau ein Buchstabe (A, B, C oder D).
+   - Bei modus="choice" und typ="sort": Die richtige Reihenfolge in Anführungszeichen, z. B. "B,D,A,C".
+7. punkte: Punktzahl als Zahl.
+8. zeit_sek: Zeitlimit in Sekunden als Zahl.
+9. zeitbonus: "ja" oder "nein".
+10. medium: Leer lassen.
+11. notiz: Optionaler Hinweis für den Moderator, sonst leer lassen.
 
-Beispiel für gültige Zeilen:
-Allgemeinwissen;buzzer;text;"Welcher Planet unseres Sonnensystems hat die meisten Monde?";;;;;Saturn;100;20;nein;;Jupiter nicht gelten lassen
-Allgemeinwissen;choice;text;"Welche Stadt ist die Hauptstadt von Ungarn?";Prag;Budapest;Wien;Krakau;B;100;15;ja;;
-Reihenfolge;choice;sort;"Sortiert diese Erfindungen chronologisch (älteste zuerst):";Buchdruck;Dampfmaschine;Telefon;Internet;"A,B,C,D";100;25;ja;;
+Falls ich bei einer Frage keine Punkte, kein Zeitlimit oder keinen Zeitbonus angegeben habe, nutze diese Standardwerte:
+- punkte = 100
+- zeit_sek = 20 (bei buzzer), 15 (bei choice + text), 25 (bei choice + sort)
+- zeitbonus = "nein" (bei buzzer), "ja" (bei choice)
 
-Gib ausschließlich den fertigen CSV-Inhalt in einem Codeblock aus (ohne zusätzlichen Text davor oder danach), damit ich ihn direkt als .csv-Datei speichern und importieren kann.</pre>
+Schematische Beispielzeilen für das Format:
+Kategorie;buzzer;text;"Fragetext";;;;;Antworttext;100;20;nein;;
+Kategorie;choice;text;"Fragetext";Antwort A;Antwort B;Antwort C;Antwort D;B;100;15;ja;;
+Kategorie;choice;sort;"Fragetext";Element A;Element B;Element C;Element D;"A,B,C,D";100;25;ja;;
+
+Gib ausschließlich den fertigen CSV-Inhalt in einem Codeblock aus (ohne zusätzlichen Text davor oder danach), damit ich ihn direkt als .csv-Datei speichern und importieren kann.
+
+Hier sind meine Fragen:
+[DEINE FRAGEN HIER EINFÜGEN]</pre>
         </div>
       </section>
 
