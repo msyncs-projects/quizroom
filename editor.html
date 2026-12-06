@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quizshow — Online-Quiz-Editor (.quiz.zip)</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      .editor-layout {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .editor-layout { grid-template-columns: 1fr; }
+      }
+      .field { display: flex; flex-direction: column; gap: 0.3rem; }
+      .field label { font-size: 0.8rem; font-weight: 700; color: var(--ink-muted); }
+      .input, .select, .textarea {
+        background: var(--bg);
+        border: 2px solid var(--border);
+        color: var(--ink);
+        padding: 0.48rem 0.65rem;
+        font: inherit;
+        font-size: 0.9rem;
+        width: 100%;
+      }
+      .q-card {
+        background: var(--surface);
+        border: 2px solid var(--border);
+        padding: 1.15rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+      .row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+      .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+      .grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.65rem; }
+      .status-bar { padding: 0.7rem 1rem; font-weight: 700; margin-bottom: 1rem; border: 2px solid; }
+      .status-ok { background: #0a381d; border-color: #16c759; }
+      .status-err { background: #4a0f18; border-color: #ef4444; }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand-mark" href="./">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <polygon points="11,1 21,11 11,21 1,11" fill="#132766" stroke="#F5B700" stroke-width="2" />
+          <polygon points="11,6 16,11 11,16 6,11" fill="#FFD84D" />
+        </svg>
+        <span>QUIZSHOW</span>
+      </a>
+
+      <div class="row">
+        <a class="tag" href="./" style="text-decoration:none;">← Zurück zu Downloads</a>
+        <button id="btn-csv-template" type="button" class="btn" style="width:auto;">CSV-Vorlage</button>
+        <label class="btn" style="width:auto;">
+          CSV importieren
+          <input id="input-csv" type="file" accept=".csv,text/csv" style="display:none;" />
+        </label>
+        <button id="btn-export-zip" type="button" class="btn btn-primary" style="width:auto;">
+          Als .quiz.zip herunterladen ↓
+        </button>
+      </div>
+    </header>
+
+    <main class="container" style="gap:1.5rem;">
+      <section class="hero" style="padding-bottom:1rem;">
+        <h1>Online-Quiz-Editor</h1>
+        <p>
+          Erstelle dein eigenes Quiz direkt im Browser (inkl. Bildern, Audio &amp; CSV-Import) und
+          lade es als fertiges <strong>.quiz.zip</strong> für die Desktop-App herunter.
+        </p>
+      </section>
+
+      <div id="status-box" style="display:none;"></div>
+
+      <div class="editor-layout">
+        <aside class="card" style="gap:0.9rem;">
+          <div class="section-header" style="margin-bottom:0;">
+            <h2>Quiz-Daten</h2>
+          </div>
+          <div class="field">
+            <label>Quiz-Titel</label>
+            <input id="quiz-title" class="input" type="text" />
+          </div>
+          <div class="field">
+            <label>Autor (optional)</label>
+            <input id="quiz-author" class="input" type="text" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Buzzer-Pkt</label>
+              <input id="quiz-buzzer-pts" class="input" type="number" min="0" />
+            </div>
+            <div class="field">
+              <label>Choice-Pkt</label>
+              <input id="quiz-choice-pts" class="input" type="number" min="0" />
+            </div>
+          </div>
+
+          <div class="section-header" style="margin:0.5rem 0 0;">
+            <h2>Kategorien</h2>
+            <button id="btn-add-cat" type="button" class="btn" style="width:auto;padding:0.3rem 0.6rem;font-size:0.8rem;">
+              + Kategorie
+            </button>
+          </div>
+          <div id="category-list" style="display:flex;flex-direction:column;gap:0.4rem;"></div>
+        </aside>
+
+        <section id="category-editor" style="display:flex;flex-direction:column;gap:1rem;"></section>
+      </div>
+    </main>
+
+    <script type="module" src="./editor.js"></script>
+  </body>
+</html>
