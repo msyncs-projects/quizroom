@@ -88,11 +88,12 @@ Regeln für die 14 Spalten:
 3. typ: "text" (Standardfrage) oder "sort" (4 Begriffe sortieren – nur bei modus="choice").
 4. frage: Der Fragetext. Enthält ein Text ein Semikolon (;) oder Anführungszeichen, setze ihn in doppelte Anführungszeichen ("...").
 5. option_a, option_b, option_c, option_d:
-   - Bei modus="choice" (typ="text" oder "sort"): Alle 4 Antwortmöglichkeiten eintragen.
+   - Bei modus="choice" und typ="text": Mindestens 2 Antwortmöglichkeiten (option_a und option_b) eintragen; option_c und option_d können bei 2- oder 3-Optionen-Fragen (z. B. Früher/Später, Wahr/Falsch) leer bleiben.
+   - Bei modus="choice" und typ="sort": Alle 4 Antwortmöglichkeiten (option_a bis option_d) eintragen.
    - Bei modus="buzzer": Alle 4 Spalten leer lassen (;;;;).
 6. loesung:
    - Bei modus="buzzer": Die richtige Antwort als Text.
-   - Bei modus="choice" und typ="text": Genau ein Buchstabe (A, B, C oder D).
+   - Bei modus="choice" und typ="text": Genau ein Buchstabe der ausgefüllten Optionen (z. B. A oder B bei 2 Optionen, sonst A, B, C oder D).
    - Bei modus="choice" und typ="sort": Die richtige Reihenfolge in Anführungszeichen, z. B. "B,D,A,C".
 7. punkte: Punktzahl als Zahl.
 8. zeit_sek: Zeitlimit in Sekunden als Zahl.

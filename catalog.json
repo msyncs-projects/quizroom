@@ -35,20 +35,12 @@
       "file": "quizzes/spieleabend-2026.quiz.zip"
     },
     {
-      "id": "tuerkisch",
-      "title": "türkisch",
-      "categoryCount": 1,
-      "questionCount": 1,
-      "description": "1 Kategorien, 1 Fragen.",
-      "file": "quizzes/tuerkisch.quiz.zip"
-    },
-    {
-      "id": "tuerkisch",
-      "title": "türkisch",
-      "categoryCount": 1,
-      "questionCount": 1,
-      "description": "1 Kategorien, 1 Fragen.",
-      "file": "quizzes/tuerkisch-2.quiz.zip"
+      "id": "tuerkei",
+      "title": "Türkei-Quiz",
+      "categoryCount": 6,
+      "questionCount": 24,
+      "description": "6 Kategorien, 24 Fragen.",
+      "file": "quizzes/tuerkei.quiz.zip"
     }
   ]
 }
