@@ -1,27 +1,27 @@
 {
   "appName": "Quizshow",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "downloads": [
     {
-      "filename": "Quizshow-0.1.3-mac.zip",
+      "filename": "Quizshow-0.1.4-mac.zip",
       "platform": "macos",
       "label": "macOS Archiv (.zip)",
-      "sizeBytes": 110041901,
-      "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.3-mac.zip?download=1"
+      "sizeBytes": 110054035,
+      "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.4-mac.zip?download=1"
     },
     {
-      "filename": "Quizshow-0.1.3-win.zip",
+      "filename": "Quizshow-0.1.4-win.zip",
       "platform": "windows",
       "label": "Windows Portable (.zip)",
-      "sizeBytes": 119021634,
-      "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.3-win.zip?download=1"
+      "sizeBytes": 119033763,
+      "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.4-win.zip?download=1"
     },
     {
-      "filename": "Quizshow-0.1.3.AppImage",
+      "filename": "Quizshow-0.1.4.AppImage",
       "platform": "linux",
       "label": "Linux AppImage",
-      "sizeBytes": 114927927,
-      "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.3.AppImage?download=1"
+      "sizeBytes": 114940136,
+      "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.4.AppImage?download=1"
     }
   ],
   "quizzes": [

@@ -1,3 +1,12 @@
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 function detectOs() {
   const ua = (navigator.userAgent || '').toLowerCase();
   if (ua.includes('win')) return 'windows';
@@ -90,8 +99,8 @@ async function init() {
         ? platAssets
             .map(
               (a) => `
-          <a class="btn ${isRec ? 'btn-primary' : ''}" href="${a.url}" download="${a.filename}">
-            <span>${a.label}</span>
+          <a class="btn ${isRec ? 'btn-primary' : ''}" href="${escapeHtml(a.url)}" download="${escapeHtml(a.filename)}">
+            <span>${escapeHtml(a.label)}</span>
             <span class="tabular">${formatSize(a.sizeBytes)}</span>
           </a>`,
             )
@@ -132,15 +141,15 @@ async function init() {
       (q) => `
       <article class="card">
         <div style="display:flex;flex-direction:column;gap:0.6rem;">
-          <h3>${q.title}</h3>
+          <h3>${escapeHtml(q.title)}</h3>
           <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
-            <span class="tag tabular">${q.categoryCount} Kategorien</span>
-            <span class="tag tag-gold tabular">${q.questionCount} Fragen</span>
-            ${q.author ? `<span class="tag">von ${q.author}</span>` : ''}
+            <span class="tag tabular">${Number(q.categoryCount) || 0} Kategorien</span>
+            <span class="tag tag-gold tabular">${Number(q.questionCount) || 0} Fragen</span>
+            ${q.author ? `<span class="tag">von ${escapeHtml(q.author)}</span>` : ''}
           </div>
-          <p class="card-hint">${q.description || ''}</p>
+          <p class="card-hint">${escapeHtml(q.description || '')}</p>
         </div>
-        <a class="btn btn-primary" href="${q.file}" download>
+        <a class="btn btn-primary" href="${escapeHtml(q.file)}" download>
           <span>Quiz herunterladen (.quiz.zip)</span>
           <span>↓</span>
         </a>
