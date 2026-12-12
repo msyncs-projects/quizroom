@@ -26,6 +26,15 @@
   ],
   "quizzes": [
     {
+      "id": "popkultur-2000er",
+      "title": "Popkultur & 2000er/2010er (Party-Quiz)",
+      "author": "Quizshow",
+      "categoryCount": 6,
+      "questionCount": 28,
+      "description": "6 Kategorien, 28 Fragen.",
+      "file": "quizzes/popkultur-2000er.quiz.zip"
+    },
+    {
       "id": "spieleabend-2026",
       "title": "Großer Quizabend",
       "author": "Alex",
