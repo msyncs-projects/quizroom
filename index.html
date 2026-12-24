@@ -61,9 +61,9 @@
         <div class="prompt-box">
           <div class="prompt-toolbar">
             <p class="card-hint" style="max-width:720px;">
-              Kopiere diesen Prompt in eine KI deiner Wahl und füge am Ende einfach deine eigenen Fragen ein
-              (z. B. als Stichpunkte oder Liste). Die KI erstellt daraus eine fertige <strong>.csv</strong>-Datei,
-              die du direkt im <strong>Online-Quiz-Editor</strong> oder in der <strong>Desktop-App</strong>
+              Kopiere diesen Prompt in eine KI deiner Wahl — entweder schickst du ihn direkt ab (die KI fragt dich dann nach deinen Themen oder Fragen)
+              oder du fügst am Ende direkt deine eigenen Themen bzw. Fragen ein. Die KI erstellt daraus eine fertige <strong>.csv</strong>-Datei,
+              die du im <strong>Online-Quiz-Editor</strong> oder in der <strong>Desktop-App</strong>
               über <em>„CSV importieren“</em> laden kannst.
             </p>
             <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
@@ -76,8 +76,10 @@
             </div>
           </div>
 
-          <pre id="ai-prompt-text" class="prompt-code">Wandle meine untenstehenden Fragen exakt in eine UTF-8 CSV-Datei mit Semikolon (;) als Trennzeichen für die Quizshow-App um.
-Erfinde keine eigenen Fragen hinzu und ändere den Inhalt meiner Fragen nicht – überführe sie nur sauber in die folgende Struktur.
+          <pre id="ai-prompt-text" class="prompt-code">Erstelle eine UTF-8 CSV-Datei mit Semikolon (;) als Trennzeichen für die Quizshow-App.
+- Wenn ich dir fertige Fragen gebe, überführe sie exakt in die folgende Struktur, ohne eigene Fragen hinzuzuerfinden oder den Inhalt zu verändern.
+- Wenn ich dir Themen nenne, erstelle dazu passende, abwechslungsreiche Quizfragen (gemischt aus Buzzer, Richtige Antwort und Reihenfolge) im selben Format.
+- Wenn ich noch keine Themen oder Fragen mitgeschickt habe, antworte zuerst nur mit: „Welche Themen oder Fragen hast du?“
 
 Exakte CSV-Kopfzeile (erste Zeile):
 kategorie;modus;typ;frage;option_a;option_b;option_c;option_d;loesung;punkte;zeit_sek;zeitbonus;medium;notiz
@@ -121,10 +123,9 @@ Kategorie;buzzer;image;"Wer ist auf diesem Bild zu sehen?";;;;;Antworttext;100;2
 Kategorie;choice;audio;"Welcher Song ist hier zu hören?";Song A;Song B;Song C;Song D;C;100;20;ja;;Audio im Editor hochladen
 Das Finale;buzzer;text;"Finale-Frage (zählt automatisch 2×)";;;;;Antworttext;100;20;nein;;
 
-Gib ausschließlich den fertigen CSV-Inhalt in einem Codeblock aus (ohne zusätzlichen Text davor oder danach), damit ich ihn direkt als .csv-Datei speichern und importieren kann.
+Gib anschließend ausschließlich den fertigen CSV-Inhalt in einem Codeblock aus (ohne zusätzlichen Text davor oder danach), damit ich ihn direkt als .csv-Datei speichern und importieren kann.
 
-Hier sind meine Fragen:
-[DEINE FRAGEN HIER EINFÜGEN]</pre>
+Starte jetzt mit der Frage: „Welche Themen oder Fragen hast du?“ (oder verarbeite direkt meine Angaben darunter):</pre>
         </div>
       </section>
 
