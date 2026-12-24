@@ -20,7 +20,7 @@
         <a class="btn btn-primary" href="./editor.html" style="width:auto;padding:0.42rem 0.85rem;">
           Online-Quiz-Editor
         </a>
-        <span id="topbar-version-tag" class="tag tag-gold">v0.1.4</span>
+        <span id="topbar-version-tag" class="tag tag-gold">v0.1.5</span>
       </div>
     </header>
 
@@ -82,34 +82,44 @@ Erfinde keine eigenen Fragen hinzu und ändere den Inhalt meiner Fragen nicht �
 Exakte CSV-Kopfzeile (erste Zeile):
 kategorie;modus;typ;frage;option_a;option_b;option_c;option_d;loesung;punkte;zeit_sek;zeitbonus;medium;notiz
 
+Unterstützte Spielmodi &amp; Fragetypen:
+- Buzzer-Frage: modus="buzzer" mit typ="text", "image" (Bild-Frage) oder "audio" (Musik-/Audio-Frage). Wer zuerst buzzert, antwortet mündlich.
+- Richtige Antwort (Auswahl): modus="choice" mit typ="text", "image" oder "audio" und 2, 3 oder 4 Optionen (z. B. Wahr/Falsch, Früher/Später oder A/B/C/D).
+- Reihenfolge (Sortieren): modus="choice" mit typ="sort" und genau 4 Optionen (A–D), die in die richtige Reihenfolge gebracht werden müssen.
+- Finale-Kategorie: Enthält "kategorie" das Wort "Finale" (z. B. "Das Finale"), zählen alle Fragen darin automatisch 2× Punkte.
+
 Regeln für die 14 Spalten:
 1. kategorie: Name der Kategorie, zu der die Frage gehört.
-2. modus: "buzzer" (offene Buzzer-Frage) oder "choice" (Multiple-Choice / Sortieren am Handy).
-3. typ: "text" (Standardfrage) oder "sort" (4 Begriffe sortieren – nur bei modus="choice").
+2. modus: "buzzer" (offene Buzzer-Frage) oder "choice" (Richtige Antwort / Reihenfolge am Handy-Pult).
+3. typ: "text" (Textfrage), "sort" (4 Begriffe sortieren – nur bei modus="choice"), "image" (Bild-Frage) oder "audio" (Audio-/Musik-Frage).
 4. frage: Der Fragetext. Enthält ein Text ein Semikolon (;) oder Anführungszeichen, setze ihn in doppelte Anführungszeichen ("...").
 5. option_a, option_b, option_c, option_d:
-   - Bei modus="choice" und typ="text": Mindestens 2 Antwortmöglichkeiten (option_a und option_b) eintragen; option_c und option_d können bei 2- oder 3-Optionen-Fragen (z. B. Früher/Später, Wahr/Falsch) leer bleiben.
+   - Bei modus="choice" und typ="text", "image" oder "audio": Mindestens 2 Antwortmöglichkeiten (option_a und option_b) der Reihe nach eintragen; option_c und option_d können bei 2- oder 3-Optionen-Fragen (z. B. Früher/Später, Wahr/Falsch) leer bleiben.
    - Bei modus="choice" und typ="sort": Alle 4 Antwortmöglichkeiten (option_a bis option_d) eintragen.
    - Bei modus="buzzer": Alle 4 Spalten leer lassen (;;;;).
 6. loesung:
    - Bei modus="buzzer": Die richtige Antwort als Text.
-   - Bei modus="choice" und typ="text": Genau ein Buchstabe der ausgefüllten Optionen (z. B. A oder B bei 2 Optionen, sonst A, B, C oder D).
+   - Bei modus="choice" und typ="text", "image" oder "audio": Genau ein Buchstabe der ausgefüllten Optionen (z. B. A oder B bei 2 Optionen, sonst A, B, C oder D).
    - Bei modus="choice" und typ="sort": Die richtige Reihenfolge in Anführungszeichen, z. B. "B,D,A,C".
 7. punkte: Punktzahl als Zahl.
 8. zeit_sek: Zeitlimit in Sekunden als Zahl.
 9. zeitbonus: "ja" oder "nein".
-10. medium: Leer lassen.
-11. notiz: Optionaler Hinweis für den Moderator, sonst leer lassen.
+10. medium: Immer leer lassen (Bilder und Audiodateien für typ="image" / "audio" werden nach dem Import direkt im Editor hochgeladen).
+11. notiz: Optionaler Hinweis für den Moderator (z. B. welches Bild/welcher Song hochgeladen werden soll), sonst leer lassen.
 
 Falls ich bei einer Frage keine Punkte, kein Zeitlimit oder keinen Zeitbonus angegeben habe, nutze diese Standardwerte:
 - punkte = 100
-- zeit_sek = 20 (bei buzzer), 15 (bei choice + text), 25 (bei choice + sort)
+- zeit_sek = 20 (bei buzzer), 15 (bei choice + text/image/audio), 25 (bei choice + sort)
 - zeitbonus = "nein" (bei buzzer), "ja" (bei choice)
 
-Schematische Beispielzeilen für das Format:
-Kategorie;buzzer;text;"Fragetext";;;;;Antworttext;100;20;nein;;
-Kategorie;choice;text;"Fragetext";Antwort A;Antwort B;Antwort C;Antwort D;B;100;15;ja;;
-Kategorie;choice;sort;"Fragetext";Element A;Element B;Element C;Element D;"A,B,C,D";100;25;ja;;
+Schematische Beispielzeilen für alle Fragetypen:
+Kategorie;buzzer;text;"Offene Buzzer-Frage";;;;;Antworttext;100;20;nein;;
+Kategorie;choice;text;"Auswahl-Frage mit 4 Optionen";Option A;Option B;Option C;Option D;B;100;15;ja;;
+Kategorie;choice;text;"Frage mit 2 Optionen (z. B. Wahr/Falsch)";Wahr;Falsch;;;A;100;15;ja;;
+Kategorie;choice;sort;"Sortiere in die richtige Reihenfolge";Element A;Element B;Element C;Element D;"B,D,A,C";100;25;ja;;
+Kategorie;buzzer;image;"Wer ist auf diesem Bild zu sehen?";;;;;Antworttext;100;20;nein;;Bild im Editor hochladen
+Kategorie;choice;audio;"Welcher Song ist hier zu hören?";Song A;Song B;Song C;Song D;C;100;20;ja;;Audio im Editor hochladen
+Das Finale;buzzer;text;"Finale-Frage (zählt automatisch 2×)";;;;;Antworttext;100;20;nein;;
 
 Gib ausschließlich den fertigen CSV-Inhalt in einem Codeblock aus (ohne zusätzlichen Text davor oder danach), damit ich ihn direkt als .csv-Datei speichern und importieren kann.
 
