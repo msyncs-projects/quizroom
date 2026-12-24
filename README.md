@@ -4,14 +4,14 @@ Dieses Verzeichnis enthält ausschließlich die statische Website + Serverless-A
 
 ## Wie neue Dateien automatisch auf der Hauptseite erscheinen
 
-Die Live-Website (`https://quizroom-azure.vercel.app`) liest alle hochgeladenen Desktop-Pakete **direkt über `/api/downloads` aus dem Vercel Blob-Speicher (`releases/`)**. Sobald eine neue Datei hochgeladen wird, erscheint sie automatisch auf der Startseite.
+Die Live-Website (`https://quizroom-azure.vercel.app`) liest alle veröffentlichten Desktop-Pakete **direkt über `/api/downloads` aus den GitHub Releases von `msyncs-projects/quizroom`**. Sobald ein neues Release erstellt wird, erscheinen die Downloads automatisch auf der Startseite — kostenlos, bis 2 GB pro Datei und ohne Blob-Limit.
 
-### 1. Lokal bauen & direkt veröffentlichen (1 Befehl)
+### Lokal bauen & veröffentlichen
 
-Lege einmalig im Ordner `code/` eine lokale Datei `.env.release` (wird von Git ignoriert) mit deinem `BLOB_READ_WRITE_TOKEN` an:
+Lege einmalig im Ordner `code/` eine lokale Datei `.env.release` (wird von Git ignoriert) mit einem GitHub Personal Access Token (`contents: write`) an:
 
 ```env
-BLOB_READ_WRITE_TOKEN=vercel_blob_rw_...
+GITHUB_TOKEN=github_pat_...
 ```
 
 Danach reicht ein Befehl in `code/`:
@@ -20,8 +20,8 @@ Danach reicht ein Befehl in `code/`:
 pnpm run release:local
 ```
 
-Das baut die App, erzeugt Linux `.AppImage` + Windows `.zip`, exportiert alle Quizze aus `sample-quizzes/` und lädt neue Pakete automatisch in Vercel Blob hoch.
+Das baut die App, erzeugt die Desktop-Pakete, exportiert alle Quizze aus `sample-quizzes/`, erstellt das passende GitHub Release und aktualisiert `catalog.json`.
 
-### 2. Multi-OS-Workflow (Windows `.exe`, Linux `.AppImage`, macOS `.dmg`)
+## Lizenz
 
-Eine vollständige GitHub-Actions-Vorlage liegt in `code/ci/release-desktop.yml`. Sie baut auf Windows, Linux und macOS parallel und lädt alle fertigen Installer direkt in denselben Vercel Blob-Speicher hoch.
+Veröffentlicht unter der [MIT-Lizenz](./LICENSE).

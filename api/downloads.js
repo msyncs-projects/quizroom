@@ -1,27 +1,29 @@
-function classifyBlob(pathname) {
-  const filename = String(pathname || '').split('/').pop() || '';
-  const lower = filename.toLowerCase();
-  if (!filename || lower.endsWith('.blockmap')) {
+const GITHUB_REPO = process.env.GITHUB_RELEASES_REPO || 'msyncs-projects/quizroom';
+
+function classifyAsset(filename) {
+  const name = String(filename || '').split('/').pop() || '';
+  const lower = name.toLowerCase();
+  if (!name || lower.endsWith('.blockmap')) {
     return null;
   }
   if (lower.endsWith('.appimage')) {
-    return { filename, platform: 'linux', label: 'Linux AppImage' };
+    return { filename: name, platform: 'linux', label: 'Linux AppImage' };
   }
   if (lower.endsWith('.exe')) {
-    return { filename, platform: 'windows', label: 'Windows Installer (.exe)' };
+    return { filename: name, platform: 'windows', label: 'Windows Installer (.exe)' };
   }
   if (lower.endsWith('.dmg')) {
-    return { filename, platform: 'macos', label: 'macOS Disk Image (.dmg)' };
+    return { filename: name, platform: 'macos', label: 'macOS Disk Image (.dmg)' };
   }
   if (lower.endsWith('.zip')) {
     if (lower.includes('win')) {
-      return { filename, platform: 'windows', label: 'Windows Portable (.zip)' };
+      return { filename: name, platform: 'windows', label: 'Windows Portable (.zip)' };
     }
     if (lower.includes('mac') || lower.includes('darwin')) {
-      return { filename, platform: 'macos', label: 'macOS Archiv (.zip)' };
+      return { filename: name, platform: 'macos', label: 'macOS Archiv (.zip)' };
     }
     if (lower.includes('linux')) {
-      return { filename, platform: 'linux', label: 'Linux Archiv (.zip)' };
+      return { filename: name, platform: 'linux', label: 'Linux Archiv (.zip)' };
     }
   }
   return null;
@@ -65,45 +67,54 @@ export default async function handler(req, res) {
     return;
   }
 
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) {
-    res.status(200).json({ downloads: [], source: 'catalog-fallback' });
-    return;
-  }
-
   try {
-    const apiRes = await fetch('https://blob.vercel-storage.com?prefix=releases/', {
-      headers: {
-        authorization: `Bearer ${token}`,
-        'x-api-version': '7',
-      },
-    });
+    const headers = {
+      accept: 'application/vnd.github+json',
+      'user-agent': 'quizshow-portal',
+    };
+    if (process.env.GITHUB_TOKEN) {
+      headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    }
+
+    const apiRes = await fetch(
+      `https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=10`,
+      { headers },
+    );
     if (!apiRes.ok) {
-      res.status(502).json({ error: `Blob list failed (${apiRes.status})` });
+      res.status(200).json({ downloads: [], source: 'catalog-fallback' });
       return;
     }
 
-    const data = await apiRes.json();
-    const blobs = Array.isArray(data.blobs) ? data.blobs : [];
-    const allDownloads = blobs
-      .map((blob) => {
-        const info = classifyBlob(blob.pathname);
-        if (!info) return null;
-        return {
-          filename: info.filename,
-          platform: info.platform,
-          label: info.label,
-          sizeBytes: Number(blob.size) || 0,
-          uploadedAt: blob.uploadedAt || null,
-          url: blob.downloadUrl || blob.url,
-        };
-      })
-      .filter(Boolean);
-    const downloads = keepLatestPerVariant(allDownloads);
+    const releases = await apiRes.json();
+    const allDownloads = [];
+    if (Array.isArray(releases)) {
+      for (const release of releases) {
+        if (release.draft || release.prerelease || !Array.isArray(release.assets)) {
+          continue;
+        }
+        for (const asset of release.assets) {
+          const info = classifyAsset(asset.name);
+          if (!info || !asset.browser_download_url) continue;
+          allDownloads.push({
+            filename: info.filename,
+            platform: info.platform,
+            label: info.label,
+            sizeBytes: Number(asset.size) || 0,
+            uploadedAt: asset.updated_at || release.published_at || null,
+            url: asset.browser_download_url,
+          });
+        }
+      }
+    }
 
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-    res.status(200).json({ downloads, source: 'vercel-blob' });
+    const downloads = keepLatestPerVariant(allDownloads);
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+    res.status(200).json({ downloads, source: 'github-releases' });
   } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : 'Internal error' });
+    res.status(200).json({
+      downloads: [],
+      source: 'catalog-fallback',
+      error: err instanceof Error ? err.message : 'Internal error',
+    });
   }
 }

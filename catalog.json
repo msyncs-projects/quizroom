@@ -7,21 +7,21 @@
       "platform": "macos",
       "label": "macOS Archiv (.zip)",
       "sizeBytes": 110058300,
-      "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.5-mac.zip?download=1"
+      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.5/Quizshow-0.1.5-mac.zip"
     },
     {
       "filename": "Quizshow-0.1.5-win.zip",
       "platform": "windows",
       "label": "Windows Portable (.zip)",
       "sizeBytes": 119037947,
-      "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.5-win.zip?download=1"
+      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.5/Quizshow-0.1.5-win.zip"
     },
     {
       "filename": "Quizshow-0.1.5.AppImage",
       "platform": "linux",
       "label": "Linux AppImage",
       "sizeBytes": 114944311,
-      "url": "https://0rkxerunmwqng1aw.public.blob.vercel-storage.com/releases/Quizshow-0.1.5.AppImage?download=1"
+      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.5/Quizshow-0.1.5.AppImage"
     }
   ],
   "quizzes": [
