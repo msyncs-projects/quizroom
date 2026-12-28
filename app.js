@@ -184,3 +184,32 @@ if (copyBtn && promptEl) {
     }, 2000);
   });
 }
+
+const piCmdEl = document.getElementById('pi-install-cmd');
+const copyPiBtn = document.getElementById('btn-copy-pi-cmd');
+if (piCmdEl && window.location.protocol.startsWith('http')) {
+  const baseUrl = window.location.origin;
+  piCmdEl.textContent = `curl -fsSL ${baseUrl}/setup-pi.sh | sudo bash`;
+}
+if (copyPiBtn && piCmdEl) {
+  copyPiBtn.addEventListener('click', async () => {
+    const text = piCmdEl.textContent || '';
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    const prev = copyPiBtn.textContent;
+    copyPiBtn.textContent = '✓ Befehl kopiert!';
+    window.setTimeout(() => {
+      copyPiBtn.textContent = prev;
+    }, 2000);
+  });
+}

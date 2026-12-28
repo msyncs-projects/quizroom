@@ -129,9 +129,36 @@ Starte jetzt mit der Frage: „Welche Themen oder Fragen hast du?“ (oder verar
         </div>
       </section>
 
+      <section id="raspberry-pi">
+        <div class="section-header">
+          <h2>4. Raspberry Pi als Plug-&amp;-Play-QuizBox einrichten</h2>
+          <span class="tag tag-gold">Raspberry Pi 3 / 4 / 5 · OS Lite</span>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-toolbar">
+            <p class="card-hint" style="max-width:720px;">
+              Verwandelt einen frisch geflashten Raspberry Pi (<strong>Raspberry Pi OS Lite, 64-Bit</strong>)
+              mit einem Befehl in eine komplette TV-Quizkonsole — inklusive Vollbild-Kiosk ohne Mauszeiger,
+              QUIZSHOW-Boot-Splash, Moderator-QR-Code fürs Tablet, PS3-Buzzer-Unterstützung und automatischem
+              <strong>QuizBox</strong>-Hotspot für unterwegs.
+            </p>
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+              <button id="btn-copy-pi-cmd" type="button" class="btn btn-primary" style="width:auto;">
+                Befehl kopieren
+              </button>
+              <a class="btn" href="./setup-pi.sh" download="setup-pi.sh" style="width:auto;">
+                setup-pi.sh ansehen ↓
+              </a>
+            </div>
+          </div>
+
+          <pre id="pi-install-cmd" class="prompt-code" style="max-height:none;">curl -fsSL https://quizroom-azure.vercel.app/setup-pi.sh | sudo bash</pre>
+        </div>
+      </section>
+
       <section>
         <div class="section-header">
-          <h2>4. So funktioniert's</h2>
+          <h2>5. So funktioniert's</h2>
         </div>
         <div class="steps-grid">
           <div class="step-card">
