@@ -249,6 +249,326 @@ esac
 TOGGLE
 chmod +x /usr/local/bin/quizbox-hotspot
 
+cat > /usr/local/bin/quizbox-wifi <<WIFIPY_HDR
+#!/usr/bin/env python3
+HOTSPOT_NAME = ${HOTSPOT_NAME@Q}
+HOTSPOT_SSID = ${HOTSPOT_SSID@Q}
+HOTSPOT_PASS = ${HOTSPOT_PASS@Q}
+HOTSPOT_IP = ${HOTSPOT_IP@Q}
+WIFIPY_HDR
+cat >> /usr/local/bin/quizbox-wifi <<'WIFIPY'
+import json
+import os
+import subprocess
+import sys
+import time
+
+STATUS_DIR = "/run/quizshow"
+STATUS_FILE = os.path.join(STATUS_DIR, "network-mode.json")
+
+
+def run(cmd, timeout=15):
+    return subprocess.run(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        timeout=timeout,
+    )
+
+
+def write_status(data):
+    os.makedirs(STATUS_DIR, exist_ok=True)
+    tmp = STATUS_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+        f.write("\n")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, STATUS_FILE)
+
+
+def read_status_file():
+    try:
+        with open(STATUS_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def get_device_states():
+    res = run(["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "dev", "status"])
+    devices = {}
+    for line in res.stdout.splitlines():
+        parts = line.split(":", 3)
+        if len(parts) == 4:
+            devices[parts[0]] = {
+                "type": parts[1],
+                "state": parts[2],
+                "connection": parts[3],
+            }
+    return devices
+
+
+def get_device_ip(dev):
+    res = run(["nmcli", "-t", "-f", "IP4.ADDRESS", "dev", "show", dev])
+    for line in res.stdout.splitlines():
+        if ":" in line:
+            val = line.split(":", 1)[1].strip()
+            if val:
+                return val.split("/")[0]
+    return None
+
+
+def get_saved_wifi_ssids():
+    res = run(["nmcli", "-t", "-f", "NAME,TYPE", "con", "show"])
+    names = []
+    for line in res.stdout.splitlines():
+        parts = line.rsplit(":", 1)
+        if len(parts) == 2 and parts[1] == "802-11-wireless":
+            con_name = parts[0]
+            if con_name == HOTSPOT_NAME:
+                continue
+            ssid_res = run(["nmcli", "-g", "802-11-wireless.ssid", "con", "show", con_name])
+            ssid = ssid_res.stdout.strip() or con_name
+            if ssid and ssid != HOTSPOT_SSID and ssid not in names:
+                names.append(ssid)
+    return names
+
+
+def cmd_status():
+    devices = get_device_states()
+    wlan = devices.get("wlan0", {})
+    eth = devices.get("eth0", {})
+    wlan_connected = wlan.get("state") == "connected"
+    wlan_con = wlan.get("connection") or ""
+    hotspot_active = wlan_connected and wlan_con == HOTSPOT_NAME
+    eth_connected = eth.get("state") == "connected"
+
+    active_ssid = None
+    if wlan_connected and not hotspot_active:
+        ssid_res = run(["nmcli", "-g", "802-11-wireless.ssid", "con", "show", wlan_con])
+        active_ssid = ssid_res.stdout.strip() or wlan_con
+
+    ip = None
+    if wlan_connected and not hotspot_active:
+        ip = get_device_ip("wlan0")
+    if not ip and eth_connected:
+        ip = get_device_ip("eth0")
+    if not ip and hotspot_active:
+        ip = get_device_ip("wlan0") or HOTSPOT_IP
+
+    if hotspot_active:
+        mode = "hotspot"
+    elif active_ssid:
+        mode = "wifi"
+    elif eth_connected:
+        mode = "lan"
+    else:
+        mode = "unknown"
+
+    stored = read_status_file()
+    out = {
+        "available": True,
+        "mode": mode,
+        "hotspotActive": hotspot_active,
+        "hotspotSsid": HOTSPOT_SSID,
+        "hotspotPassword": HOTSPOT_PASS,
+        "hotspotIp": HOTSPOT_IP,
+        "activeSsid": active_ssid,
+        "ethConnected": eth_connected,
+        "ip": ip,
+        "savedNetworks": get_saved_wifi_ssids(),
+        "lastError": stored.get("lastError"),
+    }
+    print(json.dumps(out))
+
+
+def cmd_scan():
+    devices = get_device_states()
+    wlan = devices.get("wlan0", {})
+    hotspot_active = wlan.get("state") == "connected" and wlan.get("connection") == HOTSPOT_NAME
+
+    if not hotspot_active:
+        try:
+            run(["nmcli", "dev", "wifi", "rescan", "ifname", "wlan0"], timeout=10)
+            time.sleep(1.5)
+        except Exception:
+            pass
+
+    res = run(["nmcli", "-t", "-f", "SSID,SIGNAL,SECURITY,ACTIVE", "dev", "wifi", "list", "--rescan", "no"])
+    by_ssid = {}
+    for line in res.stdout.splitlines():
+        parts = line.rsplit(":", 3)
+        if len(parts) != 4:
+            continue
+        ssid, sig_s, sec, active_s = parts
+        ssid = ssid.replace("\\:", ":").strip()
+        if not ssid or ssid == HOTSPOT_SSID:
+            continue
+        try:
+            sig = int(sig_s)
+        except ValueError:
+            sig = 0
+        active = active_s.strip().lower() == "yes"
+        prev = by_ssid.get(ssid)
+        if prev is None or sig > prev["signal"] or active:
+            by_ssid[ssid] = {
+                "ssid": ssid,
+                "signal": sig,
+                "security": sec.strip() or "offen",
+                "active": active,
+            }
+
+    networks = sorted(by_ssid.values(), key=lambda x: (-int(x["active"]), -x["signal"], x["ssid"].lower()))
+    out = {"networks": networks}
+    if hotspot_active and not networks:
+        out["note"] = (
+            "Im Hotspot-Modus kann der Raspberry Pi keine fremden WLANs scannen. "
+            "Bitte WLAN-Namen (SSID) und Passwort direkt eingeben oder ein gespeichertes WLAN wählen."
+        )
+    print(json.dumps(out))
+
+
+def activate_hotspot(last_error=None):
+    run(["nmcli", "con", "up", HOTSPOT_NAME], timeout=20)
+    data = {
+        "mode": "hotspot",
+        "ssid": HOTSPOT_SSID,
+        "password": HOTSPOT_PASS,
+        "ip": HOTSPOT_IP,
+    }
+    if last_error:
+        data["lastError"] = last_error
+    write_status(data)
+
+
+def do_connect_worker(ssid, password):
+    time.sleep(1.0)
+    run(["nmcli", "con", "down", HOTSPOT_NAME], timeout=15)
+    time.sleep(1.0)
+    try:
+        run(["nmcli", "dev", "wifi", "rescan", "ifname", "wlan0"], timeout=10)
+        time.sleep(2.5)
+    except Exception:
+        pass
+
+    # If a saved profile for this SSID already exists and no new password was supplied, try bringing it up first
+    existing_con = None
+    con_res = run(["nmcli", "-t", "-f", "NAME,TYPE", "con", "show"])
+    for line in con_res.stdout.splitlines():
+        parts = line.rsplit(":", 1)
+        if len(parts) == 2 and parts[1] == "802-11-wireless" and parts[0] != HOTSPOT_NAME:
+            s = run(["nmcli", "-g", "802-11-wireless.ssid", "con", "show", parts[0]]).stdout.strip()
+            if s == ssid:
+                existing_con = parts[0]
+                break
+
+    connected = False
+    if existing_con and not password:
+        r = run(["nmcli", "con", "up", existing_con], timeout=25)
+        connected = r.returncode == 0
+    else:
+        if existing_con:
+            run(["nmcli", "con", "delete", existing_con], timeout=10)
+        cmd = ["nmcli", "dev", "wifi", "connect", ssid, "ifname", "wlan0"]
+        if password:
+            cmd += ["password", password]
+        r = run(cmd, timeout=30)
+        connected = r.returncode == 0
+
+        if not connected:
+            # Fallback: create explicit profile (works for hidden SSIDs or slow scans)
+            con_name = f"quizbox-wifi-{ssid}"
+            run(["nmcli", "con", "delete", con_name], timeout=10)
+            add_cmd = [
+                "nmcli", "con", "add",
+                "type", "wifi",
+                "ifname", "wlan0",
+                "con-name", con_name,
+                "autoconnect", "yes",
+                "ssid", ssid,
+            ]
+            if password:
+                add_cmd += ["wifi-sec.key-mgmt", "wpa-psk", "wifi-sec.psk", password]
+            run(add_cmd, timeout=15)
+            r2 = run(["nmcli", "con", "up", con_name], timeout=30)
+            connected = r2.returncode == 0
+            if not connected:
+                run(["nmcli", "con", "delete", con_name], timeout=10)
+
+    if connected:
+        for _ in range(15):
+            ip = get_device_ip("wlan0")
+            if ip:
+                write_status({"mode": "lan", "ssid": ssid, "ip": ip})
+                return
+            time.sleep(1.0)
+        write_status({"mode": "lan", "ssid": ssid})
+        return
+
+    activate_hotspot(
+        last_error=f"Verbindung zu „{ssid}“ fehlgeschlagen. Bitte WLAN-Name, Passwort und Empfang prüfen."
+    )
+
+
+def do_hotspot_worker():
+    time.sleep(1.0)
+    activate_hotspot()
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit("Usage: quizbox-wifi {status|scan|connect|hotspot}")
+    action = sys.argv[1]
+    if action == "status":
+        cmd_status()
+    elif action == "scan":
+        cmd_scan()
+    elif action == "connect":
+        payload = json.loads(sys.stdin.read() or "{}")
+        ssid = str(payload.get("ssid", "")).strip()
+        password = str(payload.get("password", ""))
+        if not ssid or len(ssid) > 64 or any(c in ssid for c in "\r\n\0"):
+            sys.exit("Ungültige SSID")
+        env = os.environ.copy()
+        env["QB_WIFI_SSID"] = ssid
+        env["QB_WIFI_PASS"] = password
+        subprocess.Popen(
+            [sys.executable, __file__, "_connect-worker"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+            env=env,
+        )
+        print(json.dumps({"ok": True, "switching": True, "ssid": ssid}))
+    elif action == "_connect-worker":
+        do_connect_worker(os.environ.get("QB_WIFI_SSID", ""), os.environ.get("QB_WIFI_PASS", ""))
+    elif action == "hotspot":
+        subprocess.Popen(
+            [sys.executable, __file__, "_hotspot-worker"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        print(json.dumps({"ok": True, "switching": True}))
+    elif action == "_hotspot-worker":
+        do_hotspot_worker()
+    else:
+        sys.exit(f"Unknown action: {action}")
+
+
+if __name__ == "__main__":
+    main()
+WIFIPY
+chmod 755 /usr/local/bin/quizbox-wifi
+
+cat > /etc/sudoers.d/quizbox-wifi <<SUDOERS
+${TARGET_USER} ALL=(root) NOPASSWD: /usr/local/bin/quizbox-wifi
+SUDOERS
+chmod 440 /etc/sudoers.d/quizbox-wifi
+
 # 6. systemd-Services (Netzwerk, Server, Boot-Splash, Kiosk)
 echo "[6/7] Erstelle systemd-Services und Boot-Splash..."
 cat > /etc/systemd/system/quizshow-network.service <<'NSVC'
