@@ -77,55 +77,60 @@
           </div>
 
           <pre id="ai-prompt-text" class="prompt-code">Erstelle eine UTF-8 CSV-Datei mit Semikolon (;) als Trennzeichen für die Quizshow-App.
-- Wenn ich dir fertige Fragen gebe, überführe sie exakt in die folgende Struktur, ohne eigene Fragen hinzuzuerfinden oder den Inhalt zu verändern.
-- Wenn ich dir Themen nenne, erstelle dazu passende, abwechslungsreiche Quizfragen (gemischt aus Buzzer, Richtige Antwort und Reihenfolge) im selben Format.
-- Wenn ich noch keine Themen oder Fragen mitgeschickt habe, antworte zuerst nur mit: „Welche Themen oder Fragen hast du?“
+- Wenn ich dir fertige Fragen gebe, überführe sie exakt in die folgende Struktur, ohne eigene Fragen hinzuzufügen oder den Inhalt zu verändern.
+- Wenn ich dir Themen nenne, erstelle dazu ein abwechslungsreiches Quiz, das alle Spielformate sinnvoll mischt: Offene Buzzer-Fragen, Multiple Choice (4 Optionen), Wahr/Falsch (2 Optionen), Früher/Später (2 Optionen), Reihenfolge/Sortieren (4 Optionen) sowie — wenn passend oder gewünscht — Musik-/Audio-Fragen und Bild-Fragen, plus eine Finale-Kategorie (2× Punkte).
+- Wenn ich noch keine Themen oder Fragen mitgeschickt habe, antworte zuerst nur mit: „Welche Themen oder Fragen hast du — und sollen auch Musik- oder Bild-Fragen dabei sein?“
 
 Exakte CSV-Kopfzeile (erste Zeile):
 kategorie;modus;typ;frage;option_a;option_b;option_c;option_d;loesung;punkte;zeit_sek;zeitbonus;medium;notiz
 
-Unterstützte Spielmodi &amp; Fragetypen:
-- Buzzer-Frage: modus="buzzer" mit typ="text", "image" (Bild-Frage) oder "audio" (Musik-/Audio-Frage). Wer zuerst buzzert, antwortet mündlich.
-- Richtige Antwort (Auswahl): modus="choice" mit typ="text", "image" oder "audio" und 2, 3 oder 4 Optionen (z. B. Wahr/Falsch, Früher/Später oder A/B/C/D).
-- Reihenfolge (Sortieren): modus="choice" mit typ="sort" und genau 4 Optionen (A–D), die in die richtige Reihenfolge gebracht werden müssen.
+Unterstützte Spielformate &amp; Fragetypen:
+- Offene Buzzer-Frage: modus="buzzer", typ="text" — Wer zuerst buzzert, antwortet mündlich.
+- Multiple Choice (A/B/C/D): modus="choice", typ="text" mit 3 oder 4 Antwortoptionen.
+- Wahr / Falsch: modus="choice", typ="text" mit 2 Optionen (option_a="Wahr", option_b="Falsch", option_c/d leer).
+- Früher / Später: modus="choice", typ="text" mit 2 Optionen (z. B. option_a="Früher", option_b="Später" oder zwei Ereignisse/Filme/Songs in option_a und option_b, option_c/d leer).
+- Reihenfolge (Sortieren): modus="choice", typ="sort" mit genau 4 Optionen (A–D), die chronologisch, nach Größe oder Wert sortiert werden müssen.
+- Bild-Frage: typ="image" mit modus="buzzer" (mündlich raten) oder modus="choice" (2–4 Optionen). In "notiz" konkret angeben, welches Bild im Editor hochgeladen werden soll.
+- Musik- / Audio-Frage: typ="audio" mit modus="buzzer" (Blind-Test) oder modus="choice" (2–4 Optionen). In "notiz" Songtitel, Interpret und ggf. passenden Ausschnitt (z. B. Refrain/Intro) eintragen.
 - Finale-Kategorie: Enthält "kategorie" das Wort "Finale" (z. B. "Das Finale"), zählen alle Fragen darin automatisch 2× Punkte.
 
 Regeln für die 14 Spalten:
 1. kategorie: Name der Kategorie, zu der die Frage gehört.
-2. modus: "buzzer" (offene Buzzer-Frage) oder "choice" (Richtige Antwort / Reihenfolge am Handy-Pult).
-3. typ: "text" (Textfrage), "sort" (4 Begriffe sortieren – nur bei modus="choice"), "image" (Bild-Frage) oder "audio" (Audio-/Musik-Frage).
+2. modus: "buzzer" (offene Buzzer-Frage) oder "choice" (Richtige Antwort / Wahr-Falsch / Früher-Später / Reihenfolge am Handy-Pult).
+3. typ: "text" (Textfrage), "sort" (4 Begriffe sortieren – nur bei modus="choice"), "image" (Bild-Frage) oder "audio" (Musik-/Audio-Frage).
 4. frage: Der Fragetext. Enthält ein Text ein Semikolon (;) oder Anführungszeichen, setze ihn in doppelte Anführungszeichen ("...").
 5. option_a, option_b, option_c, option_d:
-   - Bei modus="choice" und typ="text", "image" oder "audio": Mindestens 2 Antwortmöglichkeiten (option_a und option_b) der Reihe nach eintragen; option_c und option_d können bei 2- oder 3-Optionen-Fragen (z. B. Früher/Später, Wahr/Falsch) leer bleiben.
+   - Bei modus="choice" und typ="text", "image" oder "audio": Mindestens 2 Antwortmöglichkeiten (option_a und option_b) der Reihe nach eintragen; option_c und option_d bleiben bei 2-Optionen-Formaten (Wahr/Falsch, Früher/Später) leer.
    - Bei modus="choice" und typ="sort": Alle 4 Antwortmöglichkeiten (option_a bis option_d) eintragen.
    - Bei modus="buzzer": Alle 4 Spalten leer lassen (;;;;).
 6. loesung:
    - Bei modus="buzzer": Die richtige Antwort als Text.
-   - Bei modus="choice" und typ="text", "image" oder "audio": Genau ein Buchstabe der ausgefüllten Optionen (z. B. A oder B bei 2 Optionen, sonst A, B, C oder D).
+   - Bei modus="choice" und typ="text", "image" oder "audio": Genau ein Buchstabe der ausgefüllten Optionen (A oder B bei 2 Optionen, sonst A, B, C oder D).
    - Bei modus="choice" und typ="sort": Die richtige Reihenfolge in Anführungszeichen, z. B. "B,D,A,C".
 7. punkte: Punktzahl als Zahl.
 8. zeit_sek: Zeitlimit in Sekunden als Zahl.
 9. zeitbonus: "ja" oder "nein".
 10. medium: Immer leer lassen (Bilder und Audiodateien für typ="image" / "audio" werden nach dem Import direkt im Editor hochgeladen).
-11. notiz: Optionaler Hinweis für den Moderator (z. B. welches Bild/welcher Song hochgeladen werden soll), sonst leer lassen.
+11. notiz: Optionaler Hinweis für den Moderator (bei typ="image" / "audio" konkrete Angabe zu Bild oder Song/Ausschnitt), sonst leer lassen.
 
 Falls ich bei einer Frage keine Punkte, kein Zeitlimit oder keinen Zeitbonus angegeben habe, nutze diese Standardwerte:
 - punkte = 100
 - zeit_sek = 20 (bei buzzer), 15 (bei choice + text/image/audio), 25 (bei choice + sort)
 - zeitbonus = "nein" (bei buzzer), "ja" (bei choice)
 
-Schematische Beispielzeilen für alle Fragetypen:
+Schematische Beispielzeilen für alle Spielformate:
 Kategorie;buzzer;text;"Offene Buzzer-Frage";;;;;Antworttext;100;20;nein;;
-Kategorie;choice;text;"Auswahl-Frage mit 4 Optionen";Option A;Option B;Option C;Option D;B;100;15;ja;;
-Kategorie;choice;text;"Frage mit 2 Optionen (z. B. Wahr/Falsch)";Wahr;Falsch;;;A;100;15;ja;;
-Kategorie;choice;sort;"Sortiere in die richtige Reihenfolge";Element A;Element B;Element C;Element D;"B,D,A,C";100;25;ja;;
-Kategorie;buzzer;image;"Wer ist auf diesem Bild zu sehen?";;;;;Antworttext;100;20;nein;;Bild im Editor hochladen
-Kategorie;choice;audio;"Welcher Song ist hier zu hören?";Song A;Song B;Song C;Song D;C;100;20;ja;;Audio im Editor hochladen
+Kategorie;choice;text;"Multiple-Choice-Frage mit 4 Optionen";Option A;Option B;Option C;Option D;B;100;15;ja;;
+Kategorie;choice;text;"Wahr oder Falsch: Behauptung…";Wahr;Falsch;;;A;100;15;ja;;
+Kategorie;choice;text;"Früher oder Später: Erschien Film X vor oder nach 2010?";Früher (vor 2010);Später (nach 2010);;;B;100;15;ja;;
+Kategorie;choice;sort;"Sortiere chronologisch (ältestes zuerst)";Element A;Element B;Element C;Element D;"B,D,A,C";100;25;ja;;
+Kategorie;buzzer;image;"Wer oder was ist auf diesem Bild zu sehen?";;;;;Antworttext;100;20;nein;;Bild hochladen: Beschreibung/Suchbegriff
+Kategorie;choice;audio;"Welcher Song ist hier zu hören?";Song A;Song B;Song C;Song D;C;100;20;ja;;Audio hochladen: Interpret - Titel (Refrain)
 Das Finale;buzzer;text;"Finale-Frage (zählt automatisch 2×)";;;;;Antworttext;100;20;nein;;
 
 Gib anschließend ausschließlich den fertigen CSV-Inhalt in einem Codeblock aus (ohne zusätzlichen Text davor oder danach), damit ich ihn direkt als .csv-Datei speichern und importieren kann.
 
-Starte jetzt mit der Frage: „Welche Themen oder Fragen hast du?“ (oder verarbeite direkt meine Angaben darunter):</pre>
+Starte jetzt mit der Frage: „Welche Themen oder Fragen hast du — und sollen auch Musik- oder Bild-Fragen dabei sein?“ (oder verarbeite direkt meine Angaben darunter):</pre>
         </div>
       </section>
 
