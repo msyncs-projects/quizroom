@@ -622,6 +622,17 @@ for _ in \$(seq 1 40); do
   sleep 0.5
 done
 
+# HDMI-Audio als Standard-Ausgang aktivieren (100%, nicht stumm)
+if command -v wpctl >/dev/null 2>&1; then
+  export XDG_RUNTIME_DIR="\${XDG_RUNTIME_DIR:-/run/user/\$(id -u)}"
+  HDMI_ID="\$(wpctl status 2>/dev/null | awk '/Sinks:/,/Sources:/' | grep -i 'HDMI' | head -n1 | grep -oE '[0-9]+' | head -n1 || true)"
+  if [ -n "\$HDMI_ID" ]; then
+    wpctl set-default "\$HDMI_ID" >/dev/null 2>&1 || true
+    wpctl set-mute "\$HDMI_ID" 0 >/dev/null 2>&1 || true
+    wpctl set-volume "\$HDMI_ID" 1.0 >/dev/null 2>&1 || true
+  fi
+fi
+
 export WLR_LIBINPUT_NO_DEVICES=1
 export MOZ_ENABLE_WAYLAND=1
 export XDG_SESSION_TYPE=wayland
