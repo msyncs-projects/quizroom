@@ -516,9 +516,17 @@ def do_hotspot_worker():
     activate_hotspot()
 
 
+def do_power_worker(mode):
+    time.sleep(1.0)
+    if mode == "reboot":
+        subprocess.run(["systemctl", "reboot"], check=False)
+    elif mode == "shutdown":
+        subprocess.run(["systemctl", "poweroff"], check=False)
+
+
 def main():
     if len(sys.argv) < 2:
-        sys.exit("Usage: quizbox-wifi {status|scan|connect|hotspot}")
+        sys.exit("Usage: quizbox-wifi {status|scan|connect|hotspot|power}")
     action = sys.argv[1]
     if action == "status":
         cmd_status()
@@ -555,6 +563,21 @@ def main():
         print(json.dumps({"ok": True, "switching": True}))
     elif action == "_hotspot-worker":
         do_hotspot_worker()
+    elif action == "power":
+        mode = sys.argv[2] if len(sys.argv) >= 3 else ""
+        if mode not in ("reboot", "shutdown"):
+            sys.exit("Usage: quizbox-wifi power {reboot|shutdown}")
+        subprocess.Popen(
+            [sys.executable, __file__, "_power-worker", mode],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        print(json.dumps({"ok": True, "action": mode}))
+    elif action == "_power-worker":
+        mode = sys.argv[2] if len(sys.argv) >= 3 else ""
+        do_power_worker(mode)
     else:
         sys.exit(f"Unknown action: {action}")
 
