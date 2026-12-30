@@ -737,6 +737,122 @@ RestartSec=3
 WantedBy=graphical.target
 KSVC
 
+cat > /usr/local/bin/quizbox-cec <<'CECPY'
+#!/usr/bin/env python3
+import json
+import os
+import re
+import subprocess
+import time
+import urllib.request
+
+KEY_MAP = {
+    "up": "UP",
+    "down": "DOWN",
+    "left": "LEFT",
+    "right": "RIGHT",
+    "select": "OK",
+    "enter": "OK",
+    "exit": "BACK",
+    "back": "BACK",
+    "return": "BACK",
+    "previous-channel": "BACK",
+    "root-menu": "MENU",
+    "setup-menu": "MENU",
+    "contents-menu": "MENU",
+    "top-menu": "MENU",
+    "device-menu": "MENU",
+    "f1-blue": "MENU",
+}
+
+CMD_RE = re.compile(r"ui-cmd:\s*([a-z0-9-]+)", re.IGNORECASE)
+
+
+def post_key(key):
+    data = json.dumps({"key": key}).encode("utf-8")
+    req = urllib.request.Request(
+        "http://127.0.0.1:3000/api/tv/remote",
+        data=data,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=1.5):
+            pass
+    except Exception:
+        pass
+
+
+def init_cec():
+    subprocess.run(
+        ["cec-ctl", "-d0", "--playback", "--osd-name", "QuizBox"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+
+
+def main():
+    while True:
+        if not os.path.exists("/dev/cec0"):
+            time.sleep(5)
+            continue
+        init_cec()
+        proc = subprocess.Popen(
+            ["cec-ctl", "-d0", "--monitor"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            bufsize=1,
+        )
+        in_press = False
+        try:
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                if "USER_CONTROL_PRESSED" in line:
+                    in_press = True
+                    continue
+                if "USER_CONTROL_RELEASED" in line:
+                    in_press = False
+                    continue
+                if in_press:
+                    m = CMD_RE.search(line)
+                    if m:
+                        mapped = KEY_MAP.get(m.group(1).lower())
+                        if mapped:
+                            post_key(mapped)
+                        in_press = False
+        except Exception:
+            pass
+        finally:
+            try:
+                proc.terminate()
+            except Exception:
+                pass
+        time.sleep(2)
+
+
+if __name__ == "__main__":
+    main()
+CECPY
+chmod 755 /usr/local/bin/quizbox-cec
+
+cat > /etc/systemd/system/quizshow-cec.service <<'CECSVC'
+[Unit]
+Description=Quizshow HDMI-CEC TV Remote Listener
+After=quizshow.service
+Wants=quizshow.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/quizbox-cec
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+CECSVC
+
 # 7. Sauberer Boot (ohne Regenbogen-Quadrat & Himbeeren)
 echo "[7/7] Konfiguriere sauberen Boot und aktiviere Services..."
 BOOT_DIR="/boot/firmware"
@@ -762,9 +878,9 @@ fi
 
 systemctl set-default graphical.target
 systemctl disable getty@tty1.service >/dev/null 2>&1 || true
-systemctl enable avahi-daemon quizshow-network.service quizshow.service quizshow-splash.service quizshow-kiosk.service
+systemctl enable avahi-daemon quizshow-network.service quizshow.service quizshow-cec.service quizshow-splash.service quizshow-kiosk.service
 systemctl daemon-reload
-systemctl start avahi-daemon quizshow-network.service quizshow.service
+systemctl start avahi-daemon quizshow-network.service quizshow.service quizshow-cec.service
 systemctl stop getty@tty1.service >/dev/null 2>&1 || true
 systemctl restart quizshow-kiosk.service
 
