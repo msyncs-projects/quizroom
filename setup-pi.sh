@@ -151,6 +151,11 @@ chown -R "${TARGET_USER}:${TARGET_USER}" "${TARGET_HOME}/.icons"
 
 # 5. Auto-Fallback-Hotspot ("QuizBox") über NetworkManager
 echo "[5/7] Richte WLAN Auto-Fallback-Hotspot (${HOTSPOT_SSID}) ein..."
+mkdir -p /etc/NetworkManager/conf.d
+cat > /etc/NetworkManager/conf.d/99-quizbox-wifi-powersave-off.conf <<'WIFIPS'
+[connection]
+wifi.powersave = 2
+WIFIPS
 if command -v nmcli >/dev/null 2>&1; then
   nmcli con delete "$HOTSPOT_NAME" >/dev/null 2>&1 || true
   nmcli con add \
