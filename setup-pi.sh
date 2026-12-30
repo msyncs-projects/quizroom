@@ -524,9 +524,72 @@ def do_power_worker(mode):
         subprocess.run(["systemctl", "poweroff"], check=False)
 
 
+def do_update_worker(bundle_url):
+    import shutil
+    import tarfile
+    import urllib.request
+
+    time.sleep(0.8)
+    tmp_tar = "/tmp/quizshow-update.tar.gz"
+    stage_dir = "/tmp/quizshow-update-stage"
+    app_dir = "/opt/quizshow"
+    try:
+        shutil.rmtree(stage_dir, ignore_errors=True)
+        os.makedirs(stage_dir, exist_ok=True)
+        req = urllib.request.Request(
+            bundle_url,
+            headers={"User-Agent": "QuizBox-Updater/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp, open(tmp_tar, "wb") as out:
+            shutil.copyfileobj(resp, out)
+        with tarfile.open(tmp_tar, "r:gz") as tf:
+            tf.extractall(stage_dir)
+        if not os.path.isfile(os.path.join(stage_dir, "server.mjs")) or not os.path.isfile(
+            os.path.join(stage_dir, "web-ui", "index.html")
+        ):
+            raise RuntimeError("Ungültiges Update-Paket (server.mjs oder web-ui fehlt).")
+
+        owner_uid, owner_gid = None, None
+        try:
+            st = os.stat(app_dir)
+            owner_uid, owner_gid = st.st_uid, st.st_gid
+        except Exception:
+            pass
+
+        for name in ("server.mjs", "boot-splash.png", "version.json"):
+            src = os.path.join(stage_dir, name)
+            if os.path.isfile(src):
+                shutil.copy2(src, os.path.join(app_dir, name))
+        for dirname in ("web-ui", "sample-quizzes"):
+            src_d = os.path.join(stage_dir, dirname)
+            dst_d = os.path.join(app_dir, dirname)
+            if os.path.isdir(src_d):
+                shutil.rmtree(dst_d, ignore_errors=True)
+                shutil.copytree(src_d, dst_d)
+
+        if owner_uid is not None and owner_gid is not None:
+            for root_dir, dirs, files in os.walk(app_dir):
+                os.chown(root_dir, owner_uid, owner_gid)
+                for f in files:
+                    try:
+                        os.chown(os.path.join(root_dir, f), owner_uid, owner_gid)
+                    except Exception:
+                        pass
+
+        subprocess.run(["systemctl", "restart", "quizshow.service", "quizshow-kiosk.service"], check=False)
+    except Exception as exc:
+        write_error(f"Update fehlgeschlagen: {exc}")
+    finally:
+        try:
+            os.remove(tmp_tar)
+        except Exception:
+            pass
+        shutil.rmtree(stage_dir, ignore_errors=True)
+
+
 def main():
     if len(sys.argv) < 2:
-        sys.exit("Usage: quizbox-wifi {status|scan|connect|hotspot|power}")
+        sys.exit("Usage: quizbox-wifi {status|scan|connect|hotspot|power|update}")
     action = sys.argv[1]
     if action == "status":
         cmd_status()
@@ -578,6 +641,23 @@ def main():
     elif action == "_power-worker":
         mode = sys.argv[2] if len(sys.argv) >= 3 else ""
         do_power_worker(mode)
+    elif action == "update":
+        bundle_url = "https://quizroom-azure.vercel.app/quizshow-pi-bundle.tar.gz"
+        subprocess.Popen(
+            [sys.executable, __file__, "_update-worker", bundle_url],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        print(json.dumps({"ok": True, "updating": True}))
+    elif action == "_update-worker":
+        bundle_url = (
+            sys.argv[2]
+            if len(sys.argv) >= 3
+            else "https://quizroom-azure.vercel.app/quizshow-pi-bundle.tar.gz"
+        )
+        do_update_worker(bundle_url)
     else:
         sys.exit(f"Unknown action: {action}")
 
