@@ -1,27 +1,27 @@
 {
   "appName": "Quizshow",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "downloads": [
     {
-      "filename": "Quizshow-0.1.5-mac.zip",
+      "filename": "Quizshow-0.1.6-mac.zip",
       "platform": "macos",
       "label": "macOS Archiv (.zip)",
-      "sizeBytes": 110058300,
-      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.5/Quizshow-0.1.5-mac.zip"
+      "sizeBytes": 110074708,
+      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.6/Quizshow-0.1.6-mac.zip"
     },
     {
-      "filename": "Quizshow-0.1.5-win.zip",
+      "filename": "Quizshow-0.1.6-win.zip",
       "platform": "windows",
       "label": "Windows Portable (.zip)",
-      "sizeBytes": 119037947,
-      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.5/Quizshow-0.1.5-win.zip"
+      "sizeBytes": 119054353,
+      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.6/Quizshow-0.1.6-win.zip"
     },
     {
-      "filename": "Quizshow-0.1.5.AppImage",
+      "filename": "Quizshow-0.1.6.AppImage",
       "platform": "linux",
       "label": "Linux AppImage",
-      "sizeBytes": 114944311,
-      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.5/Quizshow-0.1.5.AppImage"
+      "sizeBytes": 114968875,
+      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.6/Quizshow-0.1.6.AppImage"
     }
   ],
   "quizzes": [
