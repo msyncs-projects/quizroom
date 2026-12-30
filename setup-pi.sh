@@ -524,16 +524,40 @@ def do_power_worker(mode):
         subprocess.run(["systemctl", "poweroff"], check=False)
 
 
+UPDATE_STATUS_FILE = "/run/quizshow/update-status.json"
+
+
+def write_update_status(state, step, progress):
+    try:
+        os.makedirs(os.path.dirname(UPDATE_STATUS_FILE), exist_ok=True)
+        tmp = UPDATE_STATUS_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "state": state,
+                    "step": step,
+                    "progress": int(max(0, min(100, progress))),
+                    "updatedAt": int(time.time() * 1000),
+                },
+                f,
+            )
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, UPDATE_STATUS_FILE)
+    except Exception:
+        pass
+
+
 def do_update_worker(bundle_url):
     import shutil
     import tarfile
     import urllib.request
 
-    time.sleep(0.8)
     tmp_tar = "/tmp/quizshow-update.tar.gz"
     stage_dir = "/tmp/quizshow-update-stage"
     app_dir = "/opt/quizshow"
     try:
+        write_update_status("running", "Verbinde mit Update-Server…", 8)
+        time.sleep(0.4)
         shutil.rmtree(stage_dir, ignore_errors=True)
         os.makedirs(stage_dir, exist_ok=True)
         req = urllib.request.Request(
@@ -541,7 +565,24 @@ def do_update_worker(bundle_url):
             headers={"User-Agent": "QuizBox-Updater/1.0"},
         )
         with urllib.request.urlopen(req, timeout=45) as resp, open(tmp_tar, "wb") as out:
-            shutil.copyfileobj(resp, out)
+            total = int(resp.headers.get("Content-Length") or 0)
+            downloaded = 0
+            last_pct = -1
+            write_update_status("running", "Lade Update herunter…", 12)
+            while True:
+                chunk = resp.read(65536)
+                if not chunk:
+                    break
+                out.write(chunk)
+                downloaded += len(chunk)
+                if total > 0:
+                    pct = 12 + int((downloaded / total) * 56)
+                    if pct != last_pct:
+                        last_pct = pct
+                        dl_pct = int((downloaded / total) * 100)
+                        write_update_status("running", f"Lade Update herunter… ({dl_pct}%)", pct)
+
+        write_update_status("running", "Prüfe & entpacke Paket…", 74)
         with tarfile.open(tmp_tar, "r:gz") as tf:
             tf.extractall(stage_dir)
         if not os.path.isfile(os.path.join(stage_dir, "server.mjs")) or not os.path.isfile(
@@ -549,6 +590,7 @@ def do_update_worker(bundle_url):
         ):
             raise RuntimeError("Ungültiges Update-Paket (server.mjs oder web-ui fehlt).")
 
+        write_update_status("running", "Installiere neue Dateien…", 88)
         owner_uid, owner_gid = None, None
         try:
             st = os.stat(app_dir)
@@ -576,9 +618,13 @@ def do_update_worker(bundle_url):
                     except Exception:
                         pass
 
+        write_update_status("restarting", "Starte QuizBox neu…", 96)
+        time.sleep(0.6)
         subprocess.run(["systemctl", "restart", "quizshow.service", "quizshow-kiosk.service"], check=False)
     except Exception as exc:
-        write_error(f"Update fehlgeschlagen: {exc}")
+        msg = f"Update fehlgeschlagen: {exc}"
+        write_update_status("error", msg, 0)
+        write_error(msg)
     finally:
         try:
             os.remove(tmp_tar)
