@@ -802,7 +802,7 @@ exec /usr/bin/cage -s -- /usr/bin/chromium \
   --password-store=basic \
   --check-for-update-interval=31536000 \
   --user-data-dir="${TARGET_HOME}/.cache/quizshow-chromium" \
-  "http://127.0.0.1:3000/display?kiosk=1"
+  "http://127.0.0.1:3000/tv?kiosk=1"
 KIOSK
 chmod +x /opt/quizshow/start-kiosk.sh
 chown "${TARGET_USER}:${TARGET_USER}" /opt/quizshow/start-kiosk.sh
