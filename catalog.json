@@ -1,48 +1,27 @@
 {
   "appName": "Quizshow",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "downloads": [
     {
-      "filename": "Quizshow-0.1.6-mac.zip",
+      "filename": "Quizshow-0.1.8-mac.zip",
       "platform": "macos",
       "label": "macOS Archiv (.zip)",
-      "sizeBytes": 110074708,
-      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.7/Quizshow-0.1.6-mac.zip"
+      "sizeBytes": 110226527,
+      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.8/Quizshow-0.1.8-mac.zip"
     },
     {
-      "filename": "Quizshow-0.1.6-win.zip",
+      "filename": "Quizshow-0.1.8-win.zip",
       "platform": "windows",
       "label": "Windows Portable (.zip)",
-      "sizeBytes": 119054353,
-      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.7/Quizshow-0.1.6-win.zip"
+      "sizeBytes": 119206171,
+      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.8/Quizshow-0.1.8-win.zip"
     },
     {
-      "filename": "Quizshow-0.1.6.AppImage",
+      "filename": "Quizshow-0.1.8.AppImage",
       "platform": "linux",
       "label": "Linux AppImage",
-      "sizeBytes": 114968875,
-      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.7/Quizshow-0.1.6.AppImage"
-    },
-    {
-      "filename": "Quizshow-0.1.7-mac.zip",
-      "platform": "macos",
-      "label": "macOS Archiv (.zip)",
-      "sizeBytes": 110146595,
-      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.7/Quizshow-0.1.7-mac.zip"
-    },
-    {
-      "filename": "Quizshow-0.1.7-win.zip",
-      "platform": "windows",
-      "label": "Windows Portable (.zip)",
-      "sizeBytes": 119126242,
-      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.7/Quizshow-0.1.7-win.zip"
-    },
-    {
-      "filename": "Quizshow-0.1.7.AppImage",
-      "platform": "linux",
-      "label": "Linux AppImage",
-      "sizeBytes": 115042715,
-      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.7/Quizshow-0.1.7.AppImage"
+      "sizeBytes": 115124621,
+      "url": "https://github.com/msyncs-projects/quizroom/releases/download/v0.1.8/Quizshow-0.1.8.AppImage"
     }
   ],
   "quizzes": [
